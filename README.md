@@ -1,169 +1,140 @@
-# Buscapromo
+# 📍 Busca<span style="color:#3b82f6">promo</span> · Córdoba Capital
+> **Trabajo Final Integrador (TFI)** · *Tecnicatura Universitaria en Programación (UTN)*  
+> **Desarrolladores:** Gabriel Osvaldo Roqué & Milagros Abril Airalde
+> **Link al repositorio Github:** https://github.com/Ozzetas/buscapromo
+> **Link al video de defensa del proyecto:**
 
-Plataforma web geolocalizada para centralizar, filtrar y comparar promociones bancarias y comerciales de supermercados en Córdoba Capital según la ubicación del usuario y el día de la semana. Proyecto Final Integrador para la **Tecnicatura Universitaria en Programación (UTN)**.
+<br />
 
-## Integrantes
-- Roqué, Gabriel Osvaldo
-- Airalde, Milagros Abril
+<div align="center">
+  <!-- Badge personalizado de UTN y estado de la build -->
+  <img src="https://img.shields.io/badge/UTN-Fis%-005ca9?style=for-the-badge&logo=education&logoColor=white" alt="UTN" />
+  <img src="https://img.shields.io/badge/Estudio-Plan%202025-orange?style=for-the-badge" alt="Plan" />
+  <img src="https://img.shields.io/badge/Entorno-MongoDB%20Atlas-green?style=for-the-badge&logo=mongodb" alt="MongoDB" />
+  <img src="https://img.shields.io/badge/Servidor-FastAPI-009688?style=for-the-badge&logo=fastapi" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Cliente-React%20%2B%20TS-blue?style=for-the-badge&logo=react" alt="React" />
+</div>
 
----
-
-## Stack Tecnológico
-- **Backend:** Python 3.12 + **FastAPI 0.110.0** sobre servidor ASGI **Uvicorn 0.29.0**.
-- **Persistencia NoSQL:** **MongoDB Atlas** consumido de forma asíncrona mediante `motor==3.3.2` y `pymongo==4.6.2`.
-- **Validación y Serialización:** **Pydantic v2** (`pydantic==2.6.4`) con adaptador personalizado `PyObjectId` para transformar identificadores BSON (`_id`) en cadenas estándar (`id`).
-- **Seguridad y Autenticación:** Hashing criptográfico con `bcrypt==4.1.2` y sesiones sin estado firmadas con `PyJWT==2.8.0` (HS256) bajo esquema `HTTPBearer`.
-- **Frontend:** **React 18 + TypeScript + Vite**, estilizado con **Tailwind CSS** y consumo HTTP mediante **Axios** con interceptores JWT.
-- **Despliegue:** Google Cloud Platform (GCP).
-
----
-
-## Funcionalidades Principales (MVP Consolidado)
-- **Búsqueda Geolocalizada (Fórmula de Haversine):** Filtra sucursales según las coordenadas del usuario (`latitude`, `longitude`) dentro de un radio seleccionable (`1 km`, `1.5 km`, `3 km` o `5 km`), calculando la distancia exacta en kilómetros.
-- **Filtrado Combinado Optimizado:** Cruza sucursales cercanas y promociones vigentes por día de la semana (`0` Lunes a `6` Domingo) en una sola consulta vectorial (`$in`) en MongoDB, evitando el problema de N+1 peticiones.
-- **Simulador de Zonas de Córdoba:** Permite usar el GPS real del navegador o alternar entre puntos clave de Córdoba Capital (Centro, Nueva Córdoba, Barrio General Paz, Alto Verde) para evaluar el motor geoespacial desde cualquier PC.
-- **Control de Acceso Basado en Roles (RBAC):**
-  - **Consumidor Público:** Explora ofertas cercanas y filtra por radio y día sin fricción de registro.
-  - **Usuario Registrado (`user`):** Gestión de cuenta y sesión autenticada con JWT (`/api/v1/auth/me`).
-  - **Administrador (`admin`):** Acceso exclusivo al **Panel Backoffice** para registrar sucursales, publicar promociones y ejecutar bajas lógicas (*Soft Delete*).
+<br />
 
 ---
 
-## 1. Arquitectura y Estructura del Repositorio
+## 🚀 1. Descripción del Proyecto
 
-El proyecto implementa una arquitectura desacoplada Cliente-Servidor dentro de un repositorio centralizado:
+**Buscapromo** es una plataforma web geolocalizada e interactiva diseñada para centralizar, buscar y validar promociones, ofertas bancarias y descuentos de supermercados de **Córdoba Capital** (Carrefour, Cordiez, Disco, Super Mami) en tiempo real. 
 
-- **`/backend`**: API RESTful construida con FastAPI bajo el **Patrón Factory** (`create_app`) y el **Patrón Repositorio**:
-  - `api/`: Controladores modulares (`auth_router.py`, `supermarket_router.py`, `promotion_router.py`).
-  - `core/`: Configuración de variables de entorno (`config.py`), seguridad JWT/bcrypt (`security.py`) y logging estructurado (`logger.py`).
-  - `db/`: Cliente Singleton asíncrono de MongoDB Atlas con validación *Fail-Fast* (`database.py`).
-  - `models/`: Adaptador `PyObjectId` para Pydantic v2 (`pyobjectid.py`).
-  - `repositories/`: Capa de acceso a datos y cálculo trigonométrico de Haversine (`supermarket_repository.py`, `promotion_repository.py`, `user_repository.py`).
-  - `schemas/`: DTOs de entrada y salida en Pydantic v2 (`supermarket.py`, `promotion.py`, `user.py`).
-  - `seed.py`: Script idempotente de poblado inicial con sucursales reales de Córdoba, ofertas y usuarios de prueba.
-- **`/frontend`**: Aplicación SPA en React + TypeScript con arquitectura modular (`api/`, `components/`, `context/`, `types/`, `utils/`).
-- **`README.md`**: Documentación general, arquitectura y guía de instalación paso a paso para evaluación académica.
+Utilizando un **Motor Geoespacial en memoria (Fórmula de Haversine)**, el sistema permite que los usuarios consulten ofertas vigentes en el día, calculando la distancia exacta a las sucursales físicas en un radio configurable de 1, 1.5, 3 o 5 km.
+
+<br />
 
 ---
 
-## 2. Listado de Módulos Funcionales
+## 🛠️ 2. Especificación del Stack Tecnológico
 
-- **Gestión de Supermercados (`/api/v1/supermarkets`)**: Administración de cadenas comerciales, direcciones físicas en Córdoba y coordenadas geográficas (`latitude`, `longitude`).
-- **Gestión de Promociones (`/api/v1/promotions`)**: Registro de descuentos porcentuales, condiciones, topes de reintegro, días de aplicación y baja lógica (`PATCH /{id}/deactivate`).
-- **Motor de Búsqueda y Comparación (`/api/v1/promotions/search`)**: Endpoint agregador que filtra sucursales en el radio indicado y ordena las promociones priorizando menor distancia y mayor porcentaje de descuento.
-- **Gestión de Usuarios y Seguridad (`/api/v1/auth`)**: Registro, login, emisión de tokens JWT y guardias de autorización (`get_current_user` y `require_admin_role`).
-
----
-
-## 3. Guía de Instalación y Ejecución Local (Para Evaluación)
-
-Siga estos pasos para ejecutar y probar el proyecto completo (Backend + Base de Datos + Frontend) en su computadora.
-
-### Prerrequisitos
-- **Python 3.12** (o superior)
-- **Node.js 18** (o superior) y **npm**
-- **Git**
-
----
-
-### Paso 1: Clonar el repositorio
-
-```bash
-git clone <URL_DEL_REPOSITORIO>
-cd buscapromo
-```
-
----
-
-### Paso 2: Configurar y ejecutar el Backend (FastAPI)
-
-1. Ingresar al directorio `backend` y crear el entorno virtual:
-
-```bash
-cd backend
-python -m venv venv
-```
-
-2. Activar el entorno virtual:
-- **En Windows (PowerShell):**
-  ```powershell
-  .\venv\Scripts\Activate.ps1
-  ```
-- **En Windows (CMD):**
-  ```cmd
-  venv\Scripts\activate.bat
-  ```
-- **En Linux / macOS:**
-  ```bash
-  source venv/bin/activate
-  ```
-
-3. Instalar las dependencias exactas del servidor:
-
-```bash
-pip install -r requirements.txt
-```
-
-4. Crear un archivo llamado **`.env`** en la raíz de la carpeta `backend/` con las siguientes variables de conexión a MongoDB Atlas:
-
-```env
-MONGODB_URL=mongodb+srv://gabrielroque093_db_user:oY8OeqCHm82Ry4wW@cluster0.mongodb.net/?retryWrites=true&w=majority
-DATABASE_NAME=buscapromo_db
-JWT_SECRET_KEY=buscapromo_clave_secreta_desarrollo_utn_2026
-ENVIRONMENT=development
-```
-*(Nota: Asegúrese de que la URI de `MONGODB_URL` coincida con el host de su clúster de MongoDB Atlas).*
-
-5. Ejecutar el script de poblado inicial (**Seeder idempotente**) para inyectar las 5 sucursales reales de Córdoba, las 6 promociones activas y los 2 usuarios de prueba:
-
-```bash
-python seed.py
-```
-
-6. Iniciar el servidor de desarrollo de FastAPI:
-
-```bash
-uvicorn main:app --reload
-```
-- El backend quedará activo en: **`http://localhost:8000`**
-- Documentación interactiva Swagger UI disponible en: **`http://localhost:8000/docs`**
-
----
-
-### Paso 3: Configurar y ejecutar el Frontend (React + Vite)
-
-1. Abrir una **nueva terminal** (manteniendo el backend en ejecución) e ingresar a la carpeta `frontend`:
-
-```bash
-cd frontend
-```
-
-2. Instalar las dependencias de Node.js:
-
-```bash
-npm install
-```
-
-3. Crear un archivo **`.env`** en la raíz de `frontend/` (opcional, por defecto apunta a `localhost:8000`):
-
-```env
-VITE_API_URL=http://localhost:8000/api/v1
-```
-
-4. Iniciar la aplicación web:
-
-```bash
-npm run dev
-```
-- Abrir en el navegador: **`http://localhost:5173`**
-
----
-
-### Paso 4: Credenciales de Prueba para Evaluar Roles (RBAC)
-
-El script `seed.py` crea automáticamente dos cuentas listas para probar desde el botón **"Iniciar Sesión"** de la interfaz web (el modal incluye botones de autocompletado rápido para ambas cuentas):
-
-| Rol en el Sistema | Correo Electrónico | Contraseña | Permisos Habilitados |
+| Componente | Tecnología | Versión | Justificación Técnica |
 | :--- | :--- | :--- | :--- |
-| **Administrador (`admin`)** | `admin@buscapromo.com` | `AdminPassword2026!` | Exploración pública + Acceso al **Panel Backoffice** (alta de sucursales, alta de promociones y baja lógica). |
-| **Consumidor (`user`)** | `cliente@buscapromo.com` | `ClientePassword2026!` | Exploración pública geolocalizada + Sesión autenticada de consumidor (sin acceso al Backoffice). |
+| **Base de Datos** | MongoDB Atlas | `v7.0` | Persistencia NoSQL flexible, ideal para días de vigencia dinámicos. |
+| **Servidor API** | FastAPI + Uvicorn | `0.110.0` | Alto rendimiento ASGI asíncrono y documentación interactiva nativa. |
+| **Seguridad** | PyJWT + Bcrypt | `2.8.0` | Criptografía stateless con tokens JWT y hashing adaptativo. |
+| **Cliente Web** | React + Vite | `19.3` / `8.3` | Compilación veloz, reactividad y tipado estricto con **TypeScript**. |
+| **Estilos** | Tailwind CSS v3 | `3.4` | Diseño Mobile-First y interfaces ágiles con **Lucide React** para iconos. |
+| **HTTP Client** | Axios | `1.21` | Interceptores automáticos para inyección de token Bearer JWT. |
+
+<br />
+
+---
+
+## 📂 3. Estructura de Directorios (Monorepo)
+
+
+buscapromo/
+│
+├── .vscode/                     # Configuración compartida de entorno (Python + Tailwind)
+│   ├── settings.json
+│   └── tailwind.json
+│
+├── backend/                     # Capa del Servidor (FastAPI)
+│   ├── api/                     # Controladores HTTP y routers de la API
+│   ├── core/                    # Configuraciones, seguridad (JWT) y logger estructurado
+│   ├── db/                      # Pool de conexión a MongoDB Atlas (Singleton)
+│   ├── models/                  # Adaptador personalizado ObjectId para BSON
+│   ├── repositories/            # Capa de Acceso a Datos y lógica de Haversine
+│   ├── schemas/                 # Data Transfer Objects (DTOs Pydantic v2)
+│   ├── .env.example             # Plantilla de variables de entorno
+│   ├── requirements.txt         # Dependencias del servidor fijadas
+│   └── seed.py                  # Script idempotente de poblado inicial de datos
+│
+└── frontend/                    # Capa del Cliente (React SPA)
+    ├── src/
+    │   ├── api/                 # Cliente de red centralizado (Axios) y servicios
+    │   ├── components/          # Vistas (Explorer, Backoffice) y modales (Auth)
+    │   ├── context/             # Estado de sesión global (AuthContext)
+    │   ├── types/               # Contratos e interfaces TypeScript
+    │   └── utils/               # Factores visuales (Supermarket Branding) y errores
+    ├── tailwind.config.js       # Configuración de estilos visuales
+    └── package.json             # Dependencias y scripts de Vite
+
+## 🎯 4. Catálogo de Endpoints de la API (/api/v1)
+## ⚙️ 5. Guía de Instalación y Ejecución Local
+5.1. Requisitos Previos
+Python 3.12 o superior instalado.
+
+Node.js 20+ y gestor de paquetes npm.
+
+Un clúster de MongoDB Atlas activo.
+
+5.2. Puesta en marcha del Backend (Terminal 1)
+Desde la carpeta raíz del proyecto, ejecute en su consola:
+
+# 1. Moverse al directorio backend
+cd backend
+
+# 2. Crear y activar el entorno virtual aislado (Windows PowerShell)
+python -m venv venv
+Set-ExecutionPolicy Unrestricted -Scope CurrentUser -Force
+.\venv\Scripts\Activate.ps1
+
+# (Alternativa Git Bash: source venv/Scripts/activate)
+
+# 3. Instalar dependencias requeridas
+pip install -r requirements.txt
+
+# 4. Crear configuración local
+# Copiar el archivo .env.example a .env y colocar la URI real de MongoDB Atlas
+Copy-Item .env.example .env
+
+# 5. Ejecutar script de poblado y usuarios semilla (Córdoba)
+python seed.py
+
+# 6. Iniciar el servidor de desarrollo ASGI
+uvicorn main:app --reload
+
+El servicio iniciará en http://127.0.0.1:8000 y la documentación interactiva estará en /docs.
+
+5.3. Puesta en marcha del Frontend (Terminal 2)
+Abra una nueva consola independiente en su editor y ejecute:
+
+# 1. Moverse al directorio del cliente
+cd frontend
+
+# 2. Instalar los paquetes del proyecto
+npm install
+
+# 3. Verificar el tipado y compilar
+npm run build
+
+# 4. Iniciar el servidor local de desarrollo de Vite
+npm run dev
+
+La interfaz del cliente estará disponible en http://localhost:5173.
+
+🔒 6. Credenciales de Prueba (RBAC)
+Para validar las políticas de control de acceso desde la interfaz, puede utilizar estas cuentas de prueba generadas por seed.py (también disponibles como botones de carga rápida en el modal de autenticación):
+
+Rol           │ Correo Electrónico      │ Contraseña            │ Capacidades
+
+Administrador │ admin@buscapromo.com    │ AdminPassword2026!    │ Acceso completo. Publica ofertas, registra sucursales y de baja
+                                                                │ logica.
+Consumidor    │ cliente@buscapromo.com  │ ClientePassword2026!  │ Busca y filtra por cercanía y días. Bloqueado en el Backoffice
+                                                                │ (403).
+
