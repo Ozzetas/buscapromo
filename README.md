@@ -4,7 +4,7 @@
 > **Institución:** Universidad Tecnológica Nacional (UTN)  
 > **Equipo de Desarrollo:** Gabriel Osvaldo Roqué & Milagros Abril Airalde  
 > **Ubicación de Aplicación:** Córdoba Capital, Provincia de Córdoba, Argentina
-> **Link al repositorio de Github:**
+> **Link al repositorio de Github:** https://github.com/Ozzetas/buscapromo.git
 > **Link al video de Youtube:** 
 
 ---
